@@ -214,8 +214,20 @@ services:
           memory: 1G
 
   epsaiflow-ui:
-    image: ghcr.io/epsindo-ai/epsaiflow:v1.9.5-epsindo-itdel-b200b
+    image: ghcr.io/epsindo-ai/epsaiflow:vb300jktjuanda
     container_name: epsaiflow-fe
     restart: always
     ports:
       - "33001:3000"
+    environment:
+      - NODE_ENV=production
+      # Backend URLs (read at runtime - just edit & `docker compose up -d`, no rebuild needed)
+      - BACKEND_API_URL=${BACKEND_API_URL:-https://10.10.7.250:38800}
+      - PROMETHEUS_ORIGIN=${PROMETHEUS_ORIGIN:-https://10.10.7.250:9090}
+      - DCGM_ORIGIN=${DCGM_ORIGIN:-https://10.10.7.250:9400}
+    healthcheck:
+      test: ["CMD", "node", "healthcheck.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
